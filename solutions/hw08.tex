@@ -1,0 +1,148 @@
+\documentclass{article}
+\usepackage{bussproofs}
+\usepackage{amsmath}
+\usepackage[a4paper]{geometry}
+
+\newcommand{\letin}[3]{\ensuremath \mathtt{let}\ #1\ = #2\ \mathtt{in}\ #3}
+\newcommand{\reft}[1]{\ensuremath\mathtt{ref}(#1)}
+\newcommand{\refty}[1]{\ensuremath\mathtt{Ref}[#1]}
+\newcommand{\lamb}[3]{\ensuremath\lambda #1:#2.#3}
+\newcommand{\assign}[2]{\ensuremath #1 := #2}
+\newcommand{\seq}[2]{\ensuremath #1;#2}
+\newcommand{\suc}[1]{\ensuremath\mathtt{succ}(#1)}
+\newcommand{\funty}[2]{\ensuremath#1 \rightarrow #2}
+
+
+\begin{document}
+\section{References}
+\begin{itemize}
+  \item 
+    \begin{minipage}{\textwidth}
+      \begin{prooftree}
+        \AxiomC{}
+        \UnaryInfC{$\vdash \mathtt{unit}:\mathtt{Unit}$}
+        \UnaryInfC{$\vdash \reft{\mathtt{unit}}: \refty{\mathtt{Unit}}$}
+        \AxiomC{$x:\refty{\mathtt{Unit}}\in x:\refty{\mathtt{Unit}}$}
+        \UnaryInfC{$x:\refty{\mathtt{Unit}}\mid\ \vdash x:\refty{\mathtt{Unit}}$}
+        \UnaryInfC{$x:\refty{\mathtt{Unit}}\mid \ \vdash !x : \mathtt{Unit}$}
+        \BinaryInfC{$\vdash \letin{x}{\reft{\mathtt{unit}}}{!x}:\mathtt{Unit}$}
+      \end{prooftree}
+    \end{minipage}
+    \begin{minipage}{\textwidth}
+      \begin{align*}
+        &\letin{x}{\reft{\mathtt{unit}}}{!x} & \mid & \emptyset \\
+        \mapsto & \letin{x}{0}{!x} &\mid &(0\mapsto \mathtt{unit}) \\
+        \mapsto & !0 & \mid & (0\mapsto \mathtt{unit})\\
+        \mapsto & \mathtt{unit} & \mid & (0\mapsto \mathtt{unit})
+      \end{align*}
+    \end{minipage}
+  \item
+    Let $\Gamma = x:\refty{\mathtt{Nat}}$\\
+    \begin{minipage}{\textwidth}
+      \begin{prooftree}
+        \AxiomC{}
+        \UnaryInfC{$\vdash 5:\mathtt{Nat}$}
+        \UnaryInfC{$\vdash \reft{5}:\refty{\mathtt{Nat}}$}
+        \AxiomC{$x:\refty{\mathtt{Nat}}\in x:\refty{\mathtt{Nat}}$}
+        \UnaryInfC{$\Gamma\mid \ \vdash x:\refty{\mathtt{Nat}}$}
+        \AxiomC{}
+        \UnaryInfC{$\Gamma\mid \ \vdash 6:\mathtt{Nat}$}
+        \BinaryInfC{$\Gamma\mid \ \vdash \assign{x}{6}:\mathtt{Unit}$}
+        \AxiomC{$x:\refty{\mathtt{Nat}} \in \Gamma$}
+        \UnaryInfC{$\Gamma \mid \ \vdash x:\refty{\mathtt{Nat}}$}
+        \UnaryInfC{$\Gamma \mid \ \vdash !x:\mathtt{Nat}$}
+        \BinaryInfC{$\Gamma\mid \ \vdash \seq{\assign{x}{6}}{!x}: \mathtt{Nat}$}
+        \BinaryInfC{$\vdash \letin{x}{\reft{5}}{\seq{\assign{x}{6}}{!x}}:\mathtt{Nat}$}
+      \end{prooftree}
+    \end{minipage}
+    \begin{minipage}{\textwidth}
+      \begin{align*}
+        & \letin{x}{\reft{5}}{\seq{\assign{x}{6}}{!x}} & \mid & \emptyset \\ 
+        \mapsto & \letin{x}{0}{\seq{\assign{x}{6}}{!x}} & \mid & (0\mapsto 5)\\
+        \mapsto & \seq{\assign{0}{6}}{!0} & \mid & (0\mapsto 5)\\
+        \mapsto & \seq{\mathtt{unit}}{!0} & \mid & (0\mapsto 6)\\
+        \mapsto & !0 & \mid & (0 \mapsto 6)\\
+        \mapsto & 6 & \mid & (0\mapsto 6)
+      \end{align*}
+    \end{minipage}
+  \item 
+    Let $\Gamma_1 = f:\funty{\mathtt{Nat}}{\mathtt{Nat}}$, $\Gamma_2 = \Gamma_1,y:\refty{\mathtt{Nat}}$\\
+    \begin{minipage}{\textwidth}
+      \begin{prooftree}
+        \AxiomC{$x:\mathtt{Nat}\in x:\mathtt{Nat}$}
+        \UnaryInfC{$x:\mathtt{Nat} \mid \ \vdash x:=\mathtt{Nat}$}
+        \UnaryInfC{$x:\mathtt{Nat}\mid \ \vdash \suc{x}:\mathtt{Nat}$}
+        \UnaryInfC{$\vdash \lamb{x}{\mathtt{Nat}}{\suc{x}}:\funty{\mathtt{Nat}}{\mathtt{Nat}}$}
+        \AxiomC{$\vdots$}
+        \UnaryInfC{$\Gamma_1 \mid \ \vdash \letin{y}{\reft{1}}{\seq{\seq{\assign{y}{f\ (!y)}}{\assign{y}{f\ (!y)}}}{!y}}:\mathtt{Nat}$}
+        \BinaryInfC{$\vdash \letin{f}{\lamb{x}{\mathtt{Nat}}{\suc{x}}}{\letin{y}{\reft{1}}{\seq{\seq{\assign{y}{f\ (!y)}}{\assign{y}{f\ (!y)}}}{!y}}}:\mathtt{Nat}$}
+      \end{prooftree}
+      \vfill
+    \end{minipage}
+    \vspace{2em}
+    \begin{minipage}{\textwidth}
+      \begin{prooftree}
+        \AxiomC{}
+        \UnaryInfC{$\Gamma_1\mid \ \vdash 1 : \mathtt{Nat}$}
+        \UnaryInfC{$\Gamma_1\mid \ \vdash \reft{1} : \refty{\mathtt{Nat}}$}
+        \AxiomC{$\vdots$}
+        \UnaryInfC{$\Gamma_2\mid \ \vdash \seq{\seq{\assign{y}{f\ (!y)}}{\assign{y}{f\ (!y)}}}{!y}$}
+        \BinaryInfC{$\Gamma_1 \mid \ \vdash \letin{y}{\reft{1}}{\seq{\seq{\assign{y}{f\ (!y)}}{\assign{y}{f\ (!y)}}}{!y}}$}
+      \end{prooftree}
+      \vfill
+    \end{minipage}
+    \vspace{2em}
+    \begin{minipage}{\textwidth}
+      \begin{prooftree}
+        \AxiomC{$y:\refty{\mathtt{Nat}} \in \Gamma_2$}
+        \UnaryInfC{$\Gamma_2\mid\ \vdash y:\refty{\mathtt{Nat}}$}
+        \AxiomC{$f:\funty{\mathtt{Nat}}{\mathtt{Nat}}\in\Gamma_2$}
+        \UnaryInfC{$\Gamma_2 \mid\ \vdash f: \funty{\mathtt{Nat}}{\mathtt{Nat}}$}
+        \AxiomC{$y:\refty{\mathtt{Nat}}\in\Gamma_2$}
+        \UnaryInfC{$\Gamma_2 \mid \ \vdash y:\refty{\mathtt{Nat}}$}
+        \UnaryInfC{$\Gamma_2 \mid \ \vdash !y: \mathtt{Nat}$}
+        \BinaryInfC{$\Gamma_2 \mid \ \vdash f\ (!y): \mathtt{Nat}$}
+        \BinaryInfC{$\Gamma_2\mid \ \vdash \assign{y}{f\ (!y)}:\mathtt{Unit}$}
+        \AxiomC{$\vdots$}
+        \UnaryInfC{$\Gamma_2\mid\ \vdash \seq{\assign{y}{f\ (!y)}}{!y}:\mathtt{Nat}$}
+        \BinaryInfC{$\Gamma_2\mid \ \vdash \seq{\seq{\assign{y}{f\ (!y)}}{\assign{y}{f\ (!y)}}}{!y}$}
+      \end{prooftree}
+      \vfill
+    \end{minipage}
+    \vspace{2em}
+    \begin{minipage}{\textwidth}
+      \begin{prooftree}
+        \AxiomC{$y:\refty{\mathtt{Nat}}\in\Gamma_2$}
+        \UnaryInfC{$\Gamma_2\mid \ \vdash y:\refty{\mathtt{Nat}}$}
+        \AxiomC{$f:\funty{\mathtt{Nat}}{\mathtt{Nat}}\in\Gamma_2$}
+        \UnaryInfC{$\Gamma_2 \mid \ \vdash f: \funty{\mathtt{Nat}}{\mathtt{Nat}}$}
+        \AxiomC{$y:\refty{\mathtt{Nat}}\in\Gamma_2$}
+        \UnaryInfC{$\Gamma_2 \mid \ \vdash y:\refty{\mathtt{Nat}}$}
+        \UnaryInfC{$\Gamma_2 \mid \ \vdash !y: \mathtt{Nat}$}
+        \BinaryInfC{$\Gamma_2 \mid \ \vdash f\ (!y): \mathtt{Nat}$}
+        \BinaryInfC{$\Gamma_2 \mid \ \vdash \assign{y}{f\ (!y)}: \mathtt{Unit}$}
+        \AxiomC{$y:\refty{\mathtt{Nat}}\in\Gamma_2$}
+        \UnaryInfC{$\Gamma_2 \mid \ \vdash y : \refty{\mathtt{Nat}}$}
+        \UnaryInfC{$\Gamma_2 \mid \ \vdash !y: \mathtt{Nat}$}
+        \BinaryInfC{$\Gamma_2\mid\ \vdash \seq{\assign{y}{f\ (!y)}}{!y}:\mathtt{Nat}$}
+      \end{prooftree}
+    \end{minipage}
+    \begin{minipage}{\textwidth}
+      \begin{align*}
+        & \letin{f}{\lamb{x}{\mathtt{Nat}}{\suc{x}}}{\letin{y}{\reft{1}}{\seq{\seq{\assign{y}{f\ (!y)}}{\assign{y}{f\ (!y)}}}{!y}}}&\mid&\emptyset\\
+        \mapsto & \letin{y}{\reft{1}}{\seq{\assign{y}{(\lamb{x}{\mathtt{Nat}}{\suc{x}})\ (!y)}}{\seq{\assign{y}{(\lamb{x}{\mathtt{Nat}}{\suc{x}})\ (!y)}}{!y}}} & \mid &\emptyset \\ 
+        \mapsto & \letin{y}{0}{\seq{\assign{y}{(\lamb{x}{\mathtt{Nat}}{\suc{x}})\ (!y)}}{\seq{\assign{y}{(\lamb{x}{\mathtt{Nat}}{\suc{x}})\ (!y)}}{!y}}} & \mid & (0\mapsto 1)\\
+        \mapsto & \seq{\assign{0}{(\lamb{x}{\mathtt{Nat}}{\suc{x}})\ (!0)}}{\seq{\assign{0}{(\lamb{x}{\mathtt{Nat}}{\suc{x}})\ (!0)}}{!0}} & \mid & (0\mapsto 1)\\
+        \mapsto &\seq{\assign{0}{(\lamb{x}{\mathtt{Nat}}{\suc{x}})\ 1}}{\seq{\assign{0}{(\lamb{x}{\mathtt{Nat}}{\suc{x}})\ (!0)}}{!0}} & \mid & (0 \mapsto 1)\\
+        \mapsto &\seq{\assign{0}{\suc{1}}}{\seq{\assign{0}{(\lamb{x}{\mathtt{Nat}}{\suc{x}})\ (!0)}}{!0}} & \mid & (0 \mapsto 1)\\
+        \mapsto &\seq{\assign{0}{2}}{\seq{\assign{0}{(\lamb{x}{\mathtt{Nat}}{\suc{x}})\ (!0)}}{!0}} & \mid & (0 \mapsto 1)\\
+        \mapsto & \seq{\assign{0}{(\lamb{x}{\mathtt{Nat}}{\suc{x}})\ (!0)}}{!0} & \mid & (0\mapsto 2)\\
+        \mapsto & \seq{\assign{0}{(\lamb{x}{\mathtt{Nat}}{\suc{x}})\ 2}}{!0} & \mid & (0\mapsto 2)\\
+        \mapsto & \seq{\assign{0}{\suc{2}}}{!0} & \mid & (0\mapsto 2)\\
+        \mapsto & \seq{\assign{0}{3}}{!0} & \mid & (0\mapsto 2)\\
+        \mapsto & !0 & \mid & (0\mapsto 3)\\
+        \mapsto & 3 & \mid & (0\mapsto 3)\\
+      \end{align*}
+    \end{minipage}
+\end{itemize}
+\end{document}

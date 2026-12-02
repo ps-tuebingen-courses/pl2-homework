@@ -271,7 +271,7 @@ that translates terms of the extended calculus to pure untyped lambda calculus:
   \llbracket \lambda x:T . t \rrbracket &\coloneq& \lambda x. \llbracket t \rrbracket \\
   \llbracket \mathtt{true}\rrbracket &\coloneq& \lambda{x}.\lambda{y}.x \\
   \llbracket \mathtt{false}\rrbracket &\coloneq& \lambda{x}.\lambda{y}.y \\
-  \llbracket \mathtt{if}~t_1~\mathtt{then}~t_2~\mathtt{else}~t_3 \rrbracket &\coloneq& \lambda b.\lambda x.\lambda y.(b\ x\ y)
+  \llbracket \mathtt{if}~t_1~\mathtt{then}~t_2~\mathtt{else}~t_3 \rrbracket &\coloneq& (\lambda b.\lambda x.\lambda y.(b\ x\ y))\ \llbracket t_1 \rrbracket\ \llbracket t_2 \rrbracket\ \llbracket t_3 \rrbracket
 \end{align*}
 \emph{(In Latex, $\llbracket$ and $\rrbracket$ are written as \textbackslash llbracket and \textbackslash rrbracket. 
 This might require you to import and/or install the stmaryrd package)}

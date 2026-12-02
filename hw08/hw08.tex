@@ -1,3 +1,54 @@
+\section{References}
+
+\newcommand{\letin}[3]{\ensuremath \mathtt{let}\ #1\ = #2\ \mathtt{in}\ #3}
+\newcommand{\reft}[1]{\ensuremath\mathtt{ref}(#1)}
+\newcommand{\lamb}[3]{\ensuremath\lambda #1:#2.#3}
+\newcommand{\assign}[2]{\ensuremath #1 := #2}
+\newcommand{\seq}[2]{\ensuremath #1;#2}
+\newcommand{\suc}[1]{\ensuremath\mathtt{succ}(#1)}
+
+Consider the following terms in STLC with references, numbers and let bindings. We also use the syntactic sugar $t_1;t_2$ for sequencing terms.
+
+\begin{itemize}
+\item $\letin{x}{\reft{\mathtt{unit}}}{!x}$
+\item $\letin{x}{\reft{5}}{\seq{\assign{x}{6}}{!x}}$
+\item $\letin{f}{\lamb{x}{\mathtt{Nat}}{\suc{x}}}{\letin{y}{\reft{1}}{\seq{\seq{\assign{y}{f\ (!y)}}{\assign{y}{f\ (!y)}}}{!y}}}$
+\end{itemize}
+
+For each of those terms, draw a typing derivation tree (with the empty context and stores, you need to find the correct type yourself) and evaluate the term to a value.
+You don't need to write a derivation tree for every evaluation step, you can simply write a chain $t \mid \mu \mapsto t^{\prime} \mid \mu^{\prime} \mapsto \dots$ 
+When typing and evaluating sequences, use the following typing and evaluation rules\\
+
+\begin{minipage}{\textwidth}
+\begin{prooftree}
+\AxiomC{$\Gamma \mid \Sigma \vdash t_1:\textsc{Unit}$}
+\AxiomC{$\Gamma \mid \Sigma \vdash t_2:T$}
+\RightLabel{\textsc{T-Seq}}
+\BinaryInfC{$\Gamma \mid \Sigma \vdash t_1;t_2:T$}
+\end{prooftree}
+\hfill
+\end{minipage}
+
+
+\begin{minipage}{\textwidth}
+\begin{minipage}{0.45\textwidth}
+\begin{prooftree}
+\AxiomC{$t_1 \mid \mu \mapsto t_1^{\prime} \mid \mu^{\prime}$}
+\RightLabel{\textsc{E-Seq}}
+\UnaryInfC{$t_1;t_2 \mid \mu \mapsto t_1^{\prime};t_2\mid \mu^{\prime}$}
+\end{prooftree}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+\begin{prooftree}
+\AxiomC{}
+\RightLabel{E-SeqNext}
+\UnaryInfC{$v;t_2 \mid \mu \mapsto t_2\mid \mu$}
+\end{prooftree}
+\end{minipage}
+\vfill
+\end{minipage}
+
 \section{Constraint-Based Typing}
 Take your implementation from last week's homework and add typing for two additional extensions presented in the book. \\
 \emph{Hint: If using Records, Tuples or Variants, make sure to add explicit ascriptions where needed. Otherwise the algorithm cannot work with these types}
