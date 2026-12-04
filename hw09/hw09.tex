@@ -1,21 +1,97 @@
-\section{References}
-Consider the following terms in STLC with references and assume the extensions used in each term are available 
+\section{Exceptions}
+
+\newcommand{\ift}[3]{\ensuremath \mathtt{if}\ #1\ \mathtt{then}\ #2\ \mathtt{else}\ #3}
+\newcommand{\letin}[3]{\ensuremath \mathtt{let}\ #1 = #2\ \mathtt{in}\ #3}
+\newcommand{\abs}[3]{\ensuremath \lambda #1:#2.#3}
+\newcommand{\tybool}{\ensuremath\mathtt{Bool}}
+\newcommand{\tynat}{\ensuremath\mathtt{Nat}}
+\newcommand{\err}{\ensuremath\mathtt{error}}
+\newcommand{\suc}[1]{\ensuremath\mathtt{succ}(#1)}
+\newcommand{\bnot}[1]{\ensuremath\mathtt{not}(#1)}
+\newcommand{\fls}{\ensuremath\mathtt{false}}
+\newcommand{\tru}{\ensuremath\mathtt{true}}
+\newcommand{\trywith}[2]{\ensuremath\mathtt{try}\ (#1)\ \mathtt{with}\ (#2)}
+\newcommand{\isz}[1]{\ensuremath\mathtt{iszero}(#1)}
+\newcommand{\prd}[1]{\ensuremath\mathtt{pred}(#1)}
+\newcommand{\rais}[1]{\ensuremath\mathtt{raise}(#1)}
+\newcommand{\intdiv}[2]{\ensuremath \mathtt{div}(#1,#2)}
+
+Consider the following terms in STCL with exceptions
+
 \begin{itemize}
-  \item $\mathtt{ref}\ \mathtt{True} \coloneq \mathtt{False}$
-  \item $0\coloneq \mathtt{Succ}\ \mathtt{Zero}; \mathtt{Pred}\ !(0)$
-  \item $\mathtt{let}\ x = \mathtt{ref}\ \mathtt{Zero}\ \mathtt{in}\ \mathtt{Succ}\ (!x)$
-  \item $\mathtt{let}\ x = \mathtt{ref}\ (\lambda y:\mathtt{Nat}.\mathtt{Succ}\ y)\ \mathtt{in}\ (!x)\ ((!x)\ \mathtt{Zero})$
+  \item $\letin{x} {\abs{y}{\tybool} {\ift{y}{\err}{\bnot{y}}}}{x\ (x\ \fls)}$
+  \item $(\abs{x}{\tynat}{\trywith{\ift{\isz{x}}{\err}{\prd{x}}}{0}})\ \prd{1}$
+  \item $\letin{x}{\prd{\prd{2}}}{\letin{y}{\suc{\suc{2}}}{\\\trywith{\ift{\isz{x}}{\rais{y}}{\intdiv{y}{x}}}{\abs{y}{\tynat}{\intdiv{y}{2}}}}}$
 \end{itemize}
 
-For each of these terms, perform the following tasks
-\begin{enumerate}
-  \item Find a store typing such that the term is typable 
-  \item Draw a typing derivation for the term
-  \item Evaluate the term to a value and give the store at each step of the evaluation
-\end{enumerate}
+For each of these terms, give a typing derivation and evaluate the term to a normal form ($\err$ is a normal form but not a value).
+Assume all extensions of STLC needed for the terms are present and assume we have the following typing and evaluation rules for $\bnot{\cdot}$
 
-As in TAPL, these terms use the shorthand $t_1;t_2$ for the term $(\lambda x:\mathtt{Unit}.t2)\ t_1$ where $x\notin FV(t2)$
-We also assume whenever a new store location needs to be allocated the lowest free store location is used, and there is no garbage collection.
+\begin{minipage}{\textwidth}
+  \begin{prooftree}
+    \AxiomC{$\Gamma \vdash t:\tybool$}
+    \RightLabel{\textsc{T-Not}}
+    \UnaryInfC{$\Gamma \vdash \bnot{t}: \tybool$}
+  \end{prooftree}
+\end{minipage}
+
+\begin{minipage}{\textwidth}
+  \begin{minipage}{0.45\textwidth}
+    \begin{prooftree}
+      \AxiomC{$t \mapsto t^{\prime}$}
+      \RightLabel{\textsc{E-Not}}
+      \UnaryInfC{$\bnot{t}\mapsto \bnot{t^{\prime}}$}
+    \end{prooftree}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.45\textwidth}
+    \begin{align*}
+      \bnot{\tru} &\mapsto & \fls & \quad \textsc{E-NotTrue}\\
+      \bnot{\fls} &\mapsto &\tru & \quad \textsc{E-NotFalse}\\
+    \end{align*}
+  \end{minipage}
+  \hfill
+  \vfill
+\end{minipage}
+
+as well as the following rules for $\intdiv{\cdot}{\cdot}$\\
+\begin{minipage}{\textwidth}
+  \begin{prooftree}
+    \AxiomC{$\Gamma \vdash t_1:\tynat$}
+    \AxiomC{$\Gamma \vdash t_2:\tynat$}
+    \RightLabel{\textsc{T-Div}}
+    \BinaryInfC{$\Gamma \vdash \intdiv{t_1}{t_2}:\tynat$}
+  \end{prooftree}
+  \hfill
+  \vfill
+\end{minipage}
+
+\begin{minipage}{\textwidth}
+  \begin{minipage}{0.45\textwidth}
+    \begin{prooftree}
+      \AxiomC{$t_1 \mapsto t_1^{\prime}$}
+      \RightLabel{\textsc{E-Div1}}
+      \UnaryInfC{$\intdiv{t_1}{t_2}\mapsto \intdiv{t_1^{\prime}}{t_2}$}
+    \end{prooftree}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.45\textwidth}
+    \begin{prooftree}
+      \AxiomC{$t_2 \mapsto t_2^{\prime}$}
+      \RightLabel{\textsc{T-Div2}}
+      \UnaryInfC{$\intdiv{v}{t_2}\mapsto \intdiv{v}{t_2^{\prime}}$}
+    \end{prooftree}
+  \end{minipage}
+  \hfill
+  \vfill
+\end{minipage}
+
+\begin{align*}
+  \intdiv{n_1}{n_2}  \mapsto  \lfloor \frac{n_1}{n_2} \rfloor & \text{ if } n_2\neq 0  \quad \textsc{E-Div}\\
+  \intdiv{n}{0} \mapsto \err & \quad \textsc{E-Div0}
+\end{align*}
+
+For the $\mathtt{try}$ terms, use the rules for error handling (figure 14-2 in TAPL) with the second term and the rules for exceptions carrying values (figure 14-3 in TAPL) with the third term. For this term, choose an appropriate $T_{exn}$ such that the term iw well-typed
 
 \section{Implementation}
 In this task we will implement STLC with references.

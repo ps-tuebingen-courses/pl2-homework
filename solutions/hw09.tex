@@ -1,0 +1,205 @@
+\documentclass{article}
+\usepackage{bussproofs}
+\usepackage[a4paper]{geometry}
+\usepackage{amsmath}
+
+\newcommand{\ift}[3]{\ensuremath \mathtt{if}\ #1\ \mathtt{then}\ #2\ \mathtt{else}\ #3}
+\newcommand{\letin}[3]{\ensuremath \mathtt{let}\ #1 = #2\ \mathtt{in}\ #3}
+\newcommand{\abs}[3]{\ensuremath \lambda #1:#2.#3}
+\newcommand{\tybool}{\ensuremath\mathtt{Bool}}
+\newcommand{\tynat}{\ensuremath\mathtt{Nat}}
+\newcommand{\tyfun}[2]{\ensuremath #1 \rightarrow #2}
+\newcommand{\err}{\ensuremath\mathtt{error}}
+\newcommand{\suc}[1]{\ensuremath\mathtt{succ}(#1)}
+\newcommand{\bnot}[1]{\ensuremath\mathtt{not}(#1)}
+\newcommand{\fls}{\ensuremath\mathtt{false}}
+\newcommand{\tru}{\ensuremath\mathtt{true}}
+\newcommand{\trywith}[2]{\ensuremath\mathtt{try}\ (#1)\ \mathtt{with}\ (#2)}
+\newcommand{\trywithno}[2]{\ensuremath\mathtt{try}\ (#1)\ \mathtt{with}\ #2}
+\newcommand{\isz}[1]{\ensuremath\mathtt{iszero}(#1)}
+\newcommand{\prd}[1]{\ensuremath\mathtt{pred}(#1)}
+\newcommand{\rais}[1]{\ensuremath\mathtt{raise}(#1)}
+\newcommand{\intdiv}[2]{\ensuremath \mathtt{div}(#1,#2)}
+
+\begin{document}
+\section{Exceptions}
+\begin{itemize}
+\item Let $\Gamma = x:\tyfun{\tybool}{\tybool}$\\
+
+\begin{minipage}{\textwidth}
+  \begin{prooftree}
+  \AxiomC{$x:\tyfun{\tybool}{\tybool}\in \Gamma$}
+  \UnaryInfC{$\Gamma\vdash x: \tyfun{\tybool}{\tybool}$}
+  \AxiomC{$x:\tyfun{\tybool}{\tybool}\in \Gamma$}
+  \UnaryInfC{$\Gamma\vdash x:\tyfun{\tybool}{\tybool}$}
+  \AxiomC{}
+  \UnaryInfC{$\Gamma\vdash \fls:\tybool$}
+  \BinaryInfC{$\Gamma\vdash x\ \fls: \tybool$}
+  \BinaryInfC{$\Gamma\vdash x\ (x\ \fls): \tybool$}
+  \AxiomC{$\vdots$}
+  \BinaryInfC{$\vdash \letin{x} {\abs{y}{\tybool} {\ift{y}{\err}{\bnot{y}}}}{x\ (x\ \fls)}: \tybool$}
+  \end{prooftree}
+\end{minipage}
+
+\vspace{2em}
+\begin{minipage}{\textwidth}
+  \begin{prooftree}
+  \AxiomC{$y:\tybool \in y:\tybool$}
+  \UnaryInfC{$y:\tybool\vdash y:\tybool$}
+  \AxiomC{}
+  \UnaryInfC{$y:\tybool \vdash \err: \tybool$}
+  \AxiomC{$y:\tybool \in y:\tybool$}
+  \UnaryInfC{$y:\tybool\vdash y:\tybool$}
+  \UnaryInfC{$y:\tybool\vdash \bnot{y}:\tybool$}
+  \TrinaryInfC{$y:\tybool \vdash \ift{y}{\err}{\bnot{y}}:\tybool$}
+  \UnaryInfC{$\vdash \abs{y}{\tybool} {\ift{y}{\err}{\bnot{y}}}:\tyfun{\tybool}{\tybool}$}
+  \end{prooftree}
+\end{minipage}
+
+\begin{align*}
+  & \letin{x} {\abs{y}{\tybool} {\ift{y}{\err}{\bnot{y}}}}{x\ (x\ \fls)} \\
+  \mapsto & \abs{y}{\tybool} {\ift{y}{\err}{\bnot{y}}}\ (\abs{y}{\tybool} {\ift{y}{\err}{\bnot{y}}}\ \fls)\\
+  \mapsto & \abs{y}{\tybool} {\ift{y}{\err}{\bnot{y}}}\ (\ift{\fls}{\err}{\bnot{\fls}})\\
+  \mapsto & \abs{y}{\tybool} {\ift{y}{\err}{\bnot{y}}}\ (\bnot{\fls})\\
+  \mapsto & \abs{y}{\tybool} {\ift{y}{\err}{\bnot{y}}}\ \tru\\
+  \mapsto & \ift{\tru}{\err}{\bnot{\tru}}\\
+  \mapsto & \err
+\end{align*}
+
+\item \quad \\
+\begin{minipage}{\textwidth}
+\begin{prooftree}
+  \AxiomC{$\vdots$}
+  \UnaryInfC{$x:\tynat\vdash \ift{\isz{x}}{\err}{\prd{x}}:\tynat$}
+  \AxiomC{}
+  \UnaryInfC{$x:\tynat\vdash 0:\tynat$}
+  \BinaryInfC{$x:\tynat\vdash \trywith{\ift{\isz{x}}{\err}{\prd{x}}}{0}: \tynat$}
+  \UnaryInfC{$\vdash \abs{x}{\tynat}{\trywith{\ift{\isz{x}}{\err}{\prd{x}}}{0}}: \tyfun{\tynat}{\tynat}$}
+  \AxiomC{}
+  \UnaryInfC{$\vdash 1:\tynat$}
+  \UnaryInfC{$\vdash \prd{1}:\tynat$}
+  \BinaryInfC{$\vdash (\abs{x}{\tynat}{\trywith{\ift{\isz{x}}{\err}{\prd{x}}}{0}})\ \prd{1}:\tynat$}
+\end{prooftree}
+\end{minipage}
+
+\vspace{2em}
+
+\begin{minipage}{\textwidth}
+\begin{prooftree}
+  \AxiomC{$x:\tynat\in x:\tynat$}
+  \UnaryInfC{$x:\tynat\vdash x:\tynat$}
+  \UnaryInfC{$x:\tynat\vdash\isz{x}:\tybool$}
+  \AxiomC{}
+  \UnaryInfC{$x:\tynat\vdash \err:\tynat$}
+  \AxiomC{$x:\tynat\in x:\tynat$}
+  \UnaryInfC{$x:\tynat\vdash x:\tynat$}
+  \UnaryInfC{$x:\tynat\vdash\prd{x}:\tynat$}
+  \TrinaryInfC{$x:\tynat\vdash \ift{\isz{x}}{\err}{\prd{x}}:\tynat$}
+\end{prooftree}
+
+\begin{align*}
+  & (\abs{x}{\tynat}{\trywith{\ift{\isz{x}}{\err}{\prd{x}}}{0}})\ \prd{1}\\
+  \mapsto & (\abs{x}{\tynat}{\trywith{\ift{\isz{x}}{\err}{\prd{x}}}{0}})\ 0\\
+  \mapsto & \trywith{\ift{\isz{0}}{\err}{\prd{0}}}{0})\\
+  \mapsto & \trywith{\ift{\tru}{\err}{\prd{0}}}{0})\\
+  \mapsto & \trywith{\err}{0})\\
+  \mapsto & 0\\
+\end{align*}
+\end{minipage}
+\item Let $T_{exn} = \tynat$ and $\Gamma = x:\tynat,y:\tynat$\\
+
+\begin{minipage}{\textwidth}
+\begin{prooftree}
+\AxiomC{}
+\UnaryInfC{$\vdash 2:\tynat$}
+\UnaryInfC{$\vdash \prd{2}:\tynat$}
+\UnaryInfC{$\vdash \prd{\prd{2}}:\tynat$}
+\AxiomC{$\vdots$}
+\UnaryInfC{$x:\tynat\vdash\letin{y}{\suc{\suc{2}}}{\dots}:\tynat$}
+\BinaryInfC{$\vdash \letin{x}{\prd{\prd{2}}}{\letin{y}{\suc{\suc{2}}}{}}$}
+\noLine
+\UnaryInfC{$\trywith{\ift{\isz{x}}{\rais{y}}{\intdiv{y}{x}}}{\abs{y}{\tynat}{\intdiv{y}{2}}}:\tynat$}
+\end{prooftree}
+\vfill
+\hfill
+\end{minipage}
+
+\vspace{2em}
+
+\begin{minipage}{\textwidth}
+\begin{prooftree}
+\AxiomC{}\
+\UnaryInfC{$x:\tynat\vdash 2:\tynat$}
+\UnaryInfC{$x:\tynat\vdash \suc{2}:\tynat$}
+\UnaryInfC{$x:\tynat\vdash \suc{\suc{2}}:\tynat$}
+\AxiomC{$\vdots$}
+\UnaryInfC{$\Gamma\vdash \trywith{\dots}{\abs{y}{\tynat}{\intdiv{y}{2}}}:\tynat$}
+\BinaryInfC{$x:\tynat\vdash\letin{y}{\suc{\suc{2}}}{\trywithno{\ift{\isz{x}}{\rais{y}}{\intdiv{y}{x}}}{}}$}
+\noLine
+\UnaryInfC{$\abs{y}{\tynat}{\intdiv{y}{2}}:\tynat$}
+\end{prooftree}
+\vfill
+\hfill
+\end{minipage}
+
+\vspace{2em}
+
+\begin{minipage}{\textwidth}
+\begin{prooftree}
+\AxiomC{$x:\tynat\in\Gamma$}
+\UnaryInfC{$\Gamma \vdash x:\tynat$}
+\UnaryInfC{$\Gamma\vdash \isz{x}:\tybool$}
+\AxiomC{$y:\tynat\in\Gamma$}
+\UnaryInfC{$\Gamma\vdash y:\tynat$}
+\UnaryInfC{$\Gamma\vdash \rais{y}:\tynat$}
+\AxiomC{$y:\tynat\in\Gamma$}
+\UnaryInfC{$\Gamma\vdash y:\tynat$}
+\AxiomC{$x:\tynat \in \Gamma$}
+\UnaryInfC{$\Gamma\vdash x:\tynat$}
+\BinaryInfC{$\Gamma\vdash \intdiv{y}{x}:\tynat$}
+\TrinaryInfC{$\Gamma\vdash \ift{\isz{x}}{\rais{y}}{\intdiv{y}{x}}:\tynat$}
+\AxiomC{$\vdots$}
+\BinaryInfC{$\Gamma\vdash \trywith{\ift{\isz{x}}{\rais{y}}{\intdiv{y}{x}}}{\abs{y}{\tynat}{\intdiv{y}{2}}}:\tynat$}
+\end{prooftree}
+\vfill
+\hfill
+\end{minipage}
+
+\vspace{2em}
+
+\begin{minipage}{\textwidth}
+\begin{prooftree}
+\AxiomC{$y:\tynat\in\Gamma$}
+\UnaryInfC{$\Gamma\vdash y:\tynat$}
+\AxiomC{}
+\UnaryInfC{$\Gamma\vdash 2:\tynat$}
+\BinaryInfC{$\Gamma \vdash \intdiv{y}{2}:\tynat$}
+\UnaryInfC{$\Gamma\vdash \abs{y}{\tynat}{\intdiv{y}{2}}:\tyfun{\tynat}{\tynat}$}
+\end{prooftree}
+\vfill
+\hfill
+\end{minipage}
+
+\begin{align*}
+  & \letin{x}{\prd{\prd{2}}}{\letin{y}{\suc{\suc{2}}}{\\ 
+  & \trywith{\ift{\isz{x}}{\rais{y}}{\intdiv{y}{x}}}{\abs{y}{\tynat}{\intdiv{y}{2}}}}}\\
+  \mapsto & \letin{x}{\prd{\prd{2}}}{\letin{y}{\suc{\suc{2}}}{\\ 
+  & \trywith{\ift{\isz{x}}{\rais{y}}{\intdiv{y}{x}}}{\abs{y}{\tynat}{\intdiv{y}{2}}}}}\\
+  \mapsto & \letin{x}{\prd{1}}{\letin{y}{\suc{\suc{2}}}{\\ 
+  & \trywith{\ift{\isz{x}}{\rais{y}}{\intdiv{y}{x}}}{\abs{y}{\tynat}{\intdiv{y}{2}}}}}\\
+  \mapsto & \letin{y}{\suc{\suc{2}}}{\\ 
+  & \trywith{\ift{\isz{0}}{\rais{y}}{\intdiv{y}{0}}}{\abs{y}{\tynat}{\intdiv{y}{2}}}}\\
+  \mapsto & \letin{y}{\suc{3}}{\\ 
+  & \trywith{\ift{\isz{0}}{\rais{y}}{\intdiv{y}{0}}}{\abs{y}{\tynat}{\intdiv{y}{2}}}}\\
+  \mapsto & \letin{y}{4}{\\ 
+  & \trywith{\ift{\isz{0}}{\rais{y}}{\intdiv{y}{0}}}{\abs{y}{\tynat}{\intdiv{y}{2}}}}\\
+  \mapsto & \trywith{\ift{\isz{0}}{\rais{4}}{\intdiv{4}{0}}}{\abs{y}{\tynat}{\intdiv{y}{2}}}\\
+  \mapsto & \trywith{\ift{\tru}{\rais{4}}{\intdiv{4}{0}}}{\abs{y}{\tynat}{\intdiv{y}{2}}}\\
+  \mapsto & \trywith{\rais{4}}{\abs{y}{\tynat}{\intdiv{y}{2}}}\\
+  \mapsto & \abs{y}{\tynat}{\intdiv{y}{2}}\ 4\\
+  \mapsto & \intdiv{4}{2}\\
+  \mapsto & 2
+\end{align*}
+
+\end{itemize}
+\end{document}
