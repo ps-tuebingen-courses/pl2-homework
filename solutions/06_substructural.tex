@@ -1,0 +1,67 @@
+\documentclass{article}
+\newcommand{\typrod}[2]{\ensuremath#1\times#2}
+\newcommand{\typlus}[2]{\ensuremath#1+#2}
+\newcommand{\tyfun}[2]{\ensuremath#1\rightarrow#2}
+\newcommand{\tynat}{\ensuremath\mathtt{Nat}}
+\newcommand{\tybool}{\ensuremath\mathtt{Bool}}
+\newcommand{\tyvar}[2]{\ensuremath\langle #1:#2\rangle}
+\newcommand{\tyoption}[1]{\ensuremath\mathtt{Option}[#1]}
+
+\newcommand{\lamabs}[3]{\ensuremath\lambda#1:#2.#3}
+\newcommand{\cond}[3]{\ensuremath\mathtt{if}\ #1\ \mathtt{then}\ #2\ \mathtt{else}\ #3}
+\newcommand{\mkpair}[2]{\ensuremath\{#1,#2\}}
+\newcommand{\inl}[1]{\ensuremath\mathtt{inl}(#1)}
+\newcommand{\inr}[1]{\ensuremath\mathtt{inr}(#1)}
+\newcommand{\sumcase}[5]{\ensuremath\mathtt{case}\ #1\ \mathtt{of}\ \inl{#2} \Rightarrow #3 \mid \inr{#4} \Rightarrow #5}
+\newcommand{\varcase}[4]{\ensuremath\mathtt{case}\ #1\ \mathtt{of}\ \langle #2 = #3 \rangle \Rightarrow #4 }
+\newcommand{\isz}[1]{\ensuremath\mathtt{iszero}(#1)}
+\newcommand{\suc}[1]{\ensuremath\mathtt{succ}(#1)}
+\newcommand{\some}[1]{\ensuremath\mathtt{Some}(#1)}
+\newcommand{\none}{\ensuremath\mathtt{None}}
+\newcommand{\somecase}[4]{\ensuremath\mathtt{case}\ #1\ \mathtt{of}\ \none \Rightarrow #2 \mid \some{#3} \Rightarrow #4}
+
+\newcommand{\typeinf}[3]{\ensuremath#1\vdash#2:#3}
+\newcommand{\eval}[2]{\ensuremath#1\mapsto#2}
+\newcommand{\subst}[3]{\ensuremath #1[#2/#3]}
+
+
+\begin{document}
+
+\section*{Task 4: Substructural Type Systems}
+
+\subsection{Exchange}
+Let $\Gamma_a,\Gamma_b$ be typing contexts, $T_a,T_b,T$ types and $t$ a term with $\typeinf{\Gamma_a,x_a:_1T_a,x_b:_1T_b,\Gamma_b}{t}{T}$. 
+Then by induction on the typing rules 
+\begin{itemize}
+\item \textsc{T-Var}, then $t=x$ for some variable $x$. This case can never happen, since \textsc{T-Var} requires the context to contain exactly one binding, and we have at least two 
+\item \textsc{T-Abs}, then $t=\lambda_a x:T_1.t^{\prime}$ and $T=T_1\rightarrow_1 T_2$ and we have $\typeinf{\Gamma_a,x_a:_1 T_a,x_b:_1 T_b,\Gamma_b,x:_1 :T_1}{t^{\prime}}{T_2}$, so by induction hypothesis (with $\Gamma_b = \Gamma_b,x:_1T_1$) $\typeinf{\Gamma_a,x_b:_1T_b,x_b:_1T_a,\Gamma_b,x:_1T_1}{t_1^{\prime}}{T_2}$ and $x\notin \mathtt{dom}(\Gamma_a,x_a:_1T_a,x_b:_1T_b,\Gamma_b)$, so we can apply \textsc{T-Abs} with exchanged context and are done.
+\item \textsc{T-App}, then $t = t_1\ t_2$ and we have $\typeinf{\Gamma_1}{t_1}{T_2\rightarrow_1 T}$ and $\typeinf{\Gamma_2}{t_2}{T_2}$ for some contexts $\Gamma_1,\Gamma_2$ with $\Gamma_1 \circ \Gamma_2 = \Gamma_a,x_a:_1T_a,x_b:_1T_b,\Gamma_b$.
+Then we have 3 cases 
+\begin{itemize}
+\item $x_a \in \Gamma_1$ and $x_b\in\Gamma_2$, in this case we are already done, since we simply need to swap the corresponding rules when splitting the context
+\item $x_a,x_b\in\Gamma_1$, in this case, we have $\Gamma_1 = \dots,x_a:_1T_a,x_b:_1T_b,\dots$ and can apply the induction hypothesis to get $\typeinf{\dots,x_b:_1T_b,x_a:_1T_a,\dots}{t_1}{T_2\rightarrow_1T}$ and using the same hypothesis as above, apply \textsc{T-App} again and are done.
+\item $x_a,x_b\in\Gamma_2$, analogous to the previous case, with the induction hypothesis applied to the derivation of $t_2$
+\end{itemize}
+\item \textsc{T-Match}, analogous to \textsc{T-App}
+\item \textsc{T-Pair}, analogous to \textsc{T-App}
+\end{itemize}
+
+\subsection{No Weakening}
+We can simply take $\Gamma = y:_1T$, $x\neq y$ $t=y$ with arbitrary types $T,T^{\prime}$.
+Then for $\Gamma$ we can apply \textsc{T-Var} to type $t$, but if we extend the context and have two variables, we can no longer apply the rule since the rule explicitly requires a single one.
+
+\subsection{Consequences}
+Each variable that is bound somewhere (in this case in some lambda abstraction) has to be used once and exactly once.
+
+Because if we use a variable multiple times, we will at some point have to apply a rule, in which we have to split the context and can only keep the variable for one of the premises and not both. Then when we need to type the variable in two different places, we can't since we only have it in one place.
+
+On the other hand, if we don't use a variable, it will always be in the context, and since the only typing rules without premises are the ones for variables, we will have to type some (different) variable at some point which we cannot do since the other variable is still in the context.
+
+\subsection{Uses}
+
+Linear Types are sometimes used when we have to keep track of some sort of resource we are using, most commonly memory.
+If we can guarantee that anything that is defined (that is allocated) is used exactly once, we also know how long something must be kept in memory and can immediately drop it once it is no longer needed. 
+We can also freely move or modify data, since we know it cannot be used anywhere else. 
+This also helps in some other optimizations such as inlining.
+
+\end{document}
