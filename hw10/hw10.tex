@@ -8,7 +8,7 @@ Consider the following terms in system F with their given types
 \mathtt{quadruple} = \lambda X.\mathtt{double}\ [X\rightarrow X]\ (\mathtt{double} [X]) &:&\forall X.(X\rightarrow X)\rightarrow X\rightarrow X
 \end{array}
 \]
-For each of these terms, draw a typing derivation with the rules given in TAPL (23-1)
+For each of these terms, draw a typing derivation with the rules given in TAPL (23-1). In the last derivation, you may assume $\mathtt{double}:\forall X.(X\rightarrow X) \rightarrow X \rightarrow X$ is always in the context.
 
 \section{Implementation}
 Implement a type checker for System F.

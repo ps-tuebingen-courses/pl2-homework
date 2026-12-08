@@ -1,0 +1,64 @@
+\documentclass{article}
+\usepackage{bussproofs}
+\usepackage[a4paper]{geometry}
+
+\newcommand{\typeinf}[3]{\ensuremath #1 \vdash #2: #3}
+\newcommand{\abs}[3]{\ensuremath \lambda #1:#2.#3}
+\newcommand{\tyabs}[2]{\ensuremath \lambda #1.#2}
+\newcommand{\tyfun}[2]{\ensuremath#1\rightarrow #2}
+\newcommand{\tyall}[2]{\ensuremath \forall #1.#2}
+
+\begin{document}
+\section{System F}
+\begin{itemize}
+\item $\mathtt{id} =\tyabs{X}{\abs{x}{X}{x}}$\\
+\begin{prooftree}
+\AxiomC{$x:X \in X,x:X$}
+\UnaryInfC{$\typeinf{X,x:X}{x}{X}$}
+\UnaryInfC{$\typeinf{X}{\abs{x}{X}{x}}$}
+\UnaryInfC{$\typeinf{}{\tyabs{X}{\abs{x}{X}{x}}}{\tyall{X}{\tyfun{X}{X}}}$}
+\end{prooftree}
+\item $\mathtt{double} = \tyabs{X}{\abs{f}{\tyfun{X}{Z}}{\abs{a}{X}{f\ (f\ a)}}} $\\
+Let $\Gamma = X,f:\tyfun{X}{X},a:X$\\
+\begin{prooftree}
+\AxiomC{$f:\tyfun{X}{X}\in \Gamma$}
+\UnaryInfC{$\typeinf{\Gamma}{f}{\tyfun{X}{X}}$}
+\AxiomC{$f:\tyfun{X}{X} \in \Gamma$}
+\UnaryInfC{$\typeinf{\Gamma}{f}{\tyfun{X}{X}}$}
+\AxiomC{$a:X\in \Gamma$}
+\UnaryInfC{$\typeinf{\Gamma}{a}{X}$}
+\BinaryInfC{$\typeinf{\Gamma}{f\ a}{X}$}
+\BinaryInfC{$\typeinf{\Gamma}{f\ (f\ a)}{X}$}
+\UnaryInfC{$\typeinf{X,f:\tyfun{X}{X}}{\abs{a}{X}{f\ (f\ a)}}{\tyfun{X}{X}}$}
+\UnaryInfC{$\typeinf{X}{\abs{f}{\tyfun{X}{X}}{\abs{a}{X}{f\ (f\ a)}}}{\tyfun{(\tyfun{X}{X})}{\tyfun{X}{X}}}$}
+\UnaryInfC{$\typeinf{}{\tyabs{X}{\abs{f}{\tyfun{X}{X}}{\abs{a}{X}{f\ (f\ a)}}}}{\tyall{X}{\tyfun{(\tyfun{X}{X})}{\tyfun{X}{X}}}}$}
+\end{prooftree}
+\item $\mathtt{selfApp} = \abs{x}{\tyall{X}{\tyfun{X}{X}}}{x\ [\tyall{X}{\tyfun{X}{X}}]\ x}$\\
+Let $\Gamma = x:\tyall{X}{\tyfun{X}{X}}$\\
+\begin{prooftree}
+\AxiomC{$x:\tyall{X}{\tyfun{X}{X}}\in\Gamma$}
+\UnaryInfC{$\typeinf{\Gamma}{x}{\tyall{X}{\tyfun{X}{X}}}$}
+\AxiomC{}
+\BinaryInfC{$\typeinf{\Gamma}{x\ [\tyall{X}{\tyfun{X}{X}}]}{\tyfun{(\tyall{X}{\tyfun{X}{X}})}{\tyall{X}{\tyfun{X}{X}}}}$}
+\AxiomC{$\Gamma\in \tyall{X}{\tyfun{X}{X}}$}
+\UnaryInfC{$\typeinf{\Gamma}{x}{\tyall{X}{\tyfun{X}{X}}}$}
+\BinaryInfC{$\typeinf{\Gamma}{x\ [\tyall{X}{\tyfun{X}{X}}]\ x}{\tyall{X}{\tyfun{X}{X}}}$}
+\UnaryInfC{$\typeinf{}{\abs{x}{\tyall{X}{\tyfun{X}{X}}}{x\ [\tyall{X}{\tyfun{X}{X}}]\ x}}{\tyfun{(\tyall{X}{\tyfun{X}{X}})}{(\tyall{X}{\tyfun{X}{X}})}}$}
+\end{prooftree}
+\item $ \mathtt{quadruple} = \tyabs{X}{\mathtt{double}\ [\tyfun{X}{X}]\ (\mathtt{double} [X])}$\\
+Let $\tau = \tyfun{(\tyfun{\tyfun{X}{X}}{\tyfun{X}{X}})}{\tyfun{\tyfun{X}{X}}{\tyfun{X}{X}}}$\\
+\begin{prooftree}
+\AxiomC{}
+\UnaryInfC{$\typeinf{X}{\mathtt{double}}{\tyall{X}{\tyfun{(\tyfun{X}{X})}{\tyfun{X}{X}}}}$}
+\UnaryInfC{$\typeinf{X}{\mathtt{double}\ [\tyfun{X}{X}]}{\tau}$}
+\AxiomC{}
+\UnaryInfC{$\typeinf{X}{\mathtt{double}}{\tyall{X}{\tyfun{(\tyfun{X}{X})}{\tyfun{X}{X}}}}$}
+\AxiomC{}
+\BinaryInfC{$\typeinf{X}{\mathtt{double}\ [X]}{\tyfun{(\tyfun{X}{X})}{\tyfun{X}{X}}}$}
+\BinaryInfC{$\typeinf{X}{\mathtt{double}\ [\tyfun{X}{X}]\ (\mathtt{double}\ [X])}{\tyfun{(\tyfun{X}{X})}{\tyfun{X}{X}}}$}
+\UnaryInfC{$\typeinf{}{\tyabs{X}{\mathtt{double}\ [\tyfun{X}{X}]\ (\mathtt{double}\ [X])}}{\tyall{X}{\tyfun{(\tyfun{X}{X})}{\tyfun{X}{X}}}}$}
+
+%{\tyall{X}{\tyfun{(\tyfun{X}{X})}{\tyfun{X}{X}}}}
+\end{prooftree}
+\end{itemize}
+\end{document}
