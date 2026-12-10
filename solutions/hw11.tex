@@ -1,0 +1,79 @@
+\documentclass{article}
+\usepackage{bussproofs}
+\usepackage{amsfonts}
+
+\begin{document}
+  \section{Subtyping}
+      \begin{prooftree}
+        \AxiomC{by assumption}
+        \UnaryInfC{$D<:C$}
+        \AxiomC{}
+        \UnaryInfC{$B<:B$}
+        \BinaryInfC{$\{x:D,y:B\} <: \{x:C, y:B\}$}
+        \AxiomC{}
+        \UnaryInfC{$\{x:C,y:B\}<:\{x:C\}$}
+        \BinaryInfC{$\{x: D, y: B\} <: \{x : C\}$}
+        \AxiomC{by assumption}
+        \UnaryInfC{$C <: A$}
+        \BinaryInfC{$\{x : C\} \to C \;<:\; \{x: D, y: B\} \to A$}
+      \end{prooftree}
+      \begin{prooftree}
+        \AxiomC{by assumption}
+        \UnaryInfC{$D<:B$}
+        \AxiomC{by assumption}
+        \UnaryInfC{$B<:A$}
+        \BinaryInfC{$D<:A$}
+        \AxiomC{by assumption}
+        \UnaryInfC{$D<:B$}
+        \BinaryInfC{$A\to D <: D<:B$}
+        \AxiomC{by assumption}
+        \UnaryInfC{$D<:B$}
+        \BinaryInfC{$ (B\to C) \to D  \;<:\;  (A \to D) \to B$}
+      \end{prooftree}
+      \begin{prooftree}
+        \AxiomC{by assumption}
+        \UnaryInfC{$E <: F$}
+        \AxiomC{}
+        \UnaryInfC{$\bot <: \bot$}
+        \BinaryInfC{$F\to\bot <: E \to \bot$}
+        \AxiomC{}
+        \UnaryInfC{$\bot <: \bot$}
+        \BinaryInfC{$ (E \to \bot) \to \bot \;<:\; (F \to \bot) \to \bot$}
+      \end{prooftree}
+
+  \begin{itemize}
+    \item $B\vee C = A$
+    \item $B\wedge C = D$
+    \item $F\vee B = \top$
+    \item $F \wedge B = E$
+    \item $\{x: C, y: \top\} \vee \{x: B, z: \bot\} = \{x:A,y:\top,z:\top\}$
+    \item $\{x: C, y: \top\} \wedge \{x: B, z: \bot\} = \{x:D\}$
+  \end{itemize}
+
+  \section{Reflexivity and Transitivity}
+    \subsection{Reflexivity}
+      Let $T$ be a type, by structural induction we have the following cases:
+      \begin{itemize}
+        \item $T\in\mathbb{B}$, in which case $T<:T$ by \textsc{S-Base-Refl}
+        \item $T=\top$, then $T<:T$ by \textsc{S-Top}
+        \item $T=\bot$, then $T<:T$ by \textsc{S-Bottom}
+        \item $T=T_1\to T_2$, then we can only use \textsc{T-Arrow}, in which case we need $T_2<:T_2$ and $T_1<:T_1$ which holds by induction hypothesis
+      \end{itemize}
+    \subsection{Transitivity}
+      Let $T_1,T_2,T_3$ be types with $T_1<:T_2$ and $T_2<:T_3$. 
+      Then by induction on the structure of $T_2$ we have the following cases 
+      \begin{itemize}
+        \item $T_2\in\mathbb{B}$
+          In this case, the only subtyping rules that could have been applied to derive $T_1<:T_2$ and $T_2<:T_3$ are 
+          \textsc{S-Base-Refl}, \textsc{S-Base-Trans} or one of the rules between two base types. 
+          For all of these cases, we know $T_1,T_3\in\mathbb{B}$, so we can simply apply \textsc{S-Base-Trans} and are done
+        \item $T_2 = \top$, then the only applicable rule to derive both $T_1<:T_2$ and $T_2<:T_3$ is \textsc{S-Top}.
+          This means $T_3=\top$ as well and so by \textsc{S-Top} we have $T_1<:T_3$
+        \item $T_2 = \bot$, then the only applicable rule to derive both $T_1<:T_2$ and $T_2<:T_3$ is \textsc{T-Bottom} which $T_1=\bot$ as well.
+          Then by \textsc{S-Bottom}, we have $T_1<:T_3$
+        \item $T_3 = T_4 \to T_5$.
+          In this case, there is again only one rule \textsc{S-Arrow} to derive $T_1<:T_2$ and $T_2<:T_3$.
+          This means, we have $T_1=T_6\to T_7$ and $T_3=T_8\to T_9$, and by the subtyping rule we have $T_4<:T_6$, $T_7<:T_5$, $T_8<:T_4$ and $T_5<:T_9$.
+          Then we can apply the induction hypothesis to get $T_8<:T_6$ and $T_7<:T_9$, so we can apply \textsc{S-Arrow} and get $T_6 \to T_7<: T_8 \to T_9$ as required
+      \end{itemize}
+\end{document}
