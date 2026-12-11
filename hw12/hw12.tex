@@ -5,7 +5,7 @@ Consider the abstract counter type from TAPL
     {*Nat,
       {new = 1,
        get = $\lambda$i:Nat.i,
-       inc = $\lambda$:Nat. succ(i)}}
+       inc = $\lambda$i:Nat. succ(i)}}
     as {$\exists$ Counter.
       {new:Counter,
        get:Counter$\to$Nat,
@@ -14,11 +14,14 @@ Consider the abstract counter type from TAPL
 Give a typing derivation for the following terms 
 \begin{lstlisting}[mathescape=true]
 CounterADT: {$\exists$Counter, 
-   { new:Counter, 
-     get:Counter$\to$Nat, 
-     inc:Counter$\to$Counter}} 
+{ new:Counter, 
+get:Counter$\to$Nat, 
+inc:Counter$\to$Counter}} 
+\end{lstlisting}
+\vspace{1em}
+\begin{lstlisting}[mathescape=true]
 let {Counter,counter} = counterADT 
-  in counter.get (counter.inc counter.new) : Nat
+in counter.get (counter.inc counter.new) : Nat
 \end{lstlisting}
 You do not need to copy the derivation for \lstinline{CounterADT} in the derivation for the second term
 
@@ -91,44 +94,44 @@ Evaluate the second of these terms to a value (the first one already is a value)
 \section{Featherweight Java}
 Consider the following classs definitions in Featherweight Java (TAPL chapter 19) and assume there is a class \texttt{int} of integers.
 \begin{lstlisting}
-  class List extends Object { 
-    List() { 
-      super(); 
-    } 
+class List extends Object { 
+List() { 
+super(); 
+} 
 
-    int head() {
-      return 0;
-    }
+int head() {
+  return 0;
+}
 
-    List tail() {
-      return new List();
-    }
+List tail() {
+  return new List();
+}
+}
+
+class Nil extends List { Nil() { super(); } }
+
+class Cons extends List {
+  int first;
+  List rest;
+
+  Cons(int first, List rest) {
+    super(); self.first = first; self.rest = rest;
   }
 
-  class Nil extends List { Nil() { super(); } }
-
-  class Cons extends List {
-    int first;
-    List rest;
-
-    Cons(int first, List rest) {
-      super(); self.first = first; self.rest = rest;
-    }
-
-    int head(){
-      return self.first;
-    }
-
-    List tail(){
-      return self.rest;
-    }
-
+  int head(){
+    return self.first;
   }
+
+  List tail(){
+    return self.rest;
+  }
+
+}
 \end{lstlisting}
 
 Now consider the following list:
 \begin{lstlisting}
-  l = new Cons(1, new Cons(2, new Cons(3,new Nil())));
+l = new Cons(1, new Cons(2, new Cons(3,new Nil())));
 \end{lstlisting}
 Find featherweight java terms that calculate the following
 \begin{itemize}
@@ -137,7 +140,7 @@ Find featherweight java terms that calculate the following
   \item A term that calculates the sum of all elements in $\mathtt{l}$ (do not use hard coded values $1,2,3$, only the given list).
 \end{itemize}
 \emph{Hint: You can use the variable \texttt{l} in your solution instead of copying the entire term each time you use it.
-  Your solution also does not need to handle any lists of different lengths, only the special case of $\mathtt{l}$}
+Your solution also does not need to handle any lists of different lengths, only the special case of $\mathtt{l}$}
 
 %\begin{lstlisting}
 %  new Cons(4, new Cons(5, l))

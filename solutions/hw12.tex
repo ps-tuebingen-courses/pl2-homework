@@ -1,0 +1,73 @@
+\documentclass{article}
+\usepackage{bussproofs}
+\usepackage{listings}
+\usepackage[a4paper]{geometry}
+
+\newcommand{\exty}[2]{\ensuremath \exists \mathtt{#1}. #2}
+\newcommand{\rectythree}[6]{\ensuremath \{ \mathtt{#1}:#2, \mathtt{#3}:#4, \mathtt{#5}: #6 \}}
+\newcommand{\funty}[2]{\ensuremath #1 \to #2}
+\newcommand{\counterty}{\ensuremath\mathtt{Counter}}
+\newcommand{\natty}{\ensuremath\mathtt{Nat}}
+\newcommand{\rectthree}[6]{\ensuremath \{ \mathtt{#1} = #2, \mathtt{#3} = #4, \mathtt{#5} = #6\}}
+\newcommand{\abs}[3]{\ensuremath\lambda #1:#2.#3}
+\newcommand{\suc}[1]{\ensuremath\mathtt{succ}(#1)}
+\newcommand{\unpack}[4]{\ensuremath \mathtt{let}\ \{ \mathtt{#1},\mathtt{#2} \} = #3\ \mathtt{in}\ #4\}}
+\newcommand{\recproj}[2]{\ensuremath (#1).\mathtt{#2}}
+
+\begin{document}
+\section{Existential Types}
+Let $\tau = \rectythree{new}{\counterty}{get}{\funty{\counterty}{\natty}}{inc}{\funty{\counterty}{\counterty}}$, 
+$\sigma = \exty{Counter}{\tau}$ and
+and $\Gamma = \counterty,\mathtt{counter}:\sigma$\
+
+\begin{prooftree} 
+  \AxiomC{}
+  \UnaryInfC{$\vdash 1:\natty$}
+  \AxiomC{$i:\natty\in i:\natty$}
+  \UnaryInfC{$i:\natty \vdash i:\natty$}
+  \UnaryInfC{$\vdash \abs{i}{\natty}{i}:\funty{\natty}{\natty}$}
+  \AxiomC{$i:\natty \in i:\natty$}
+  \UnaryInfC{$i:\natty \vdash i:\natty$}
+  \UnaryInfC{$i:\natty \vdash \suc{i}:\natty$}
+  \UnaryInfC{$\vdash \abs{i}{\natty}{\suc{i}}:\funty{\natty}{\natty}$}
+  \TrinaryInfC{$\vdash \rectthree{new}{1}{get}{\abs{i}{\natty}{i}}{inc}{\abs{i}{\natty}{\suc{i}}}:\rectythree{new}{\natty}{get}{\funty{\natty}{\natty}}{inc}{\funty{\natty}{\natty}}$}
+  \UnaryInfC{$\vdash \mathtt{counterADT}: \sigma$}
+\end{prooftree}
+
+\begin{prooftree}
+\AxiomC{}
+\UnaryInfC{$\vdash \mathtt{CounterADT}:\sigma$}
+\AxiomC{$\vdots$}
+\UnaryInfC{$\Gamma\vdash \recproj{\mathtt{counterADT}}{get}\ (\recproj{\mathtt{counter}}{inc}\ \recproj{\mathtt{counter}}{new}):\natty$}
+\BinaryInfC{$\vdash \unpack{Counter}{counter}{\mathtt{counterADT}}{\recproj{\mathtt{counterADT}}{get}\ (\recproj{\mathtt{counter}}{inc}\ \recproj{\mathtt{counter}}{new})}:\natty$}
+\end{prooftree}
+
+\begin{prooftree}
+\AxiomC{$\mathtt{counter}:\tau \in \Gamma$}
+\UnaryInfC{$\Gamma\vdash \mathtt{counter}:\tau$}
+\UnaryInfC{$\Gamma \vdash \recproj{\mathtt{counter}}{get}:\funty{\counterty}{\natty}$}
+\AxiomC{$\vdots$}
+\UnaryInfC{$\Gamma \vdash \recproj{\mathtt{counter}}{inc}\ \recproj{\mathtt{counter}}{new}:\counterty$}
+\BinaryInfC{$\Gamma\vdash \recproj{\mathtt{counterADT}}{get}\ (\recproj{\mathtt{counter}}{inc}\ \recproj{\mathtt{counter}}{new}):\natty$}
+\end{prooftree}
+
+\begin{prooftree}
+\AxiomC{$\mathtt{counter}:\tau \in \Gamma$}
+\UnaryInfC{$\Gamma \vdash \mathtt{counter}:\tau$}
+\UnaryInfC{$\Gamma \vdash \recproj{\mathtt{counter}}{inc}: \funty{\counterty}{\counterty}$}
+\AxiomC{$\mathtt{counter}: \tau \in \Gamma$}
+\UnaryInfC{$\Gamma \vdash \mathtt{counter}:\tau$}
+\UnaryInfC{$\Gamma \vdash \recproj{\mathtt{counter}}{new}:\counterty$}
+\BinaryInfC{$\Gamma \vdash \recproj{\mathtt{counter}}{inc}\ \recproj{\mathtt{counter}}{new}:\counterty$}
+\end{prooftree}
+
+\section{Featherweight Java}
+
+\begin{itemize}
+\item \lstinline$new Cons(5, new Cons(4,l))$
+\item \lstinline$new Cons(l.head()+1,new Cons(l.tail().head()+1,new Cons(l.tail().tail().head(),new Nil())))$
+\item \lstinline$l.head() + l.tail().head() + l.tail().tail().head()$
+\end{itemize}
+
+\end{document}s that calculate the following
+• A new 
